@@ -1,31 +1,27 @@
 import { createTheme } from '@mui/material/styles';
 
+export const MONO = '"JetBrains Mono", "Roboto Mono", "SF Mono", Menlo, Consolas, monospace';
+export const ACCENT = '#1fb3ac'; // teal
+export const SLIDER_GREEN = '#6f9a73'; // muted green for progress bars
+
 export const theme = createTheme({
   palette: {
     mode: 'light',
-    primary: { main: '#6366f1' }, // Indigo (Modern SaaS look)
-    secondary: { main: '#ec4899' },
-    background: { default: '#f8fafc', paper: '#ffffff' },
-    text: { primary: '#0f172a', secondary: '#64748b' },
+    primary: { main: ACCENT },
+    secondary: { main: '#ca798f' },
+    background: { default: '#f4f4f4', paper: '#ffffff' },
+    text: { primary: '#212121', secondary: '#757575' },
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-    h5: { fontWeight: 700, color: '#0f172a' },
-    h6: { fontWeight: 600, color: '#1e293b' },
+    fontFamily: MONO,
+    h5: { fontWeight: 600 },
+    h6: { fontWeight: 600 },
   },
-  shape: { borderRadius: 12 },
+  shape: { borderRadius: 5 },
   components: {
-    MuiCard: {
-      styleOverrides: {
-        root: {
-          boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
-          border: '1px solid #e2e8f0',
-        },
-      },
-    },
     MuiButton: {
       styleOverrides: {
-        root: { textTransform: 'none', fontWeight: 600, boxShadow: 'none' },
+        root: { textTransform: 'none', fontWeight: 500, boxShadow: 'none', fontFamily: MONO },
       },
     },
   },

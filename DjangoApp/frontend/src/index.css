@@ -2,7 +2,7 @@ html, body, #root {
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: 'Inter', sans-serif;
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
 }
 
 /* FullCalendar custom overrides to match MUI theme */
@@ -20,22 +20,29 @@ html, body, #root {
 }
 
 .fc-button-primary {
-  background-color: #6366f1 !important;
-  border-color: #6366f1 !important;
+  background-color: #1fb3ac !important;
+  border-color: #1fb3ac !important;
   text-transform: none !important;
   font-weight: 600 !important;
-  border-radius: 8px !important;
+  border-radius: 5px !important;
   padding: 6px 12px !important;
 }
 
 .fc-button-primary:hover {
-  background-color: #4f46e5 !important;
+  background-color: #17938d !important;
 }
 
 .fc-event {
-  border-radius: 6px !important;
+  border-radius: 5px !important;
   border: none !important;
   padding: 2px 6px !important;
   font-size: 0.85rem !important;
   cursor: pointer;
 }
+
+.fc-event.task-done {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.fc .fc-toolbar-title { font-size: 1.25rem !important; }

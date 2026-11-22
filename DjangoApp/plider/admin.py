@@ -9,6 +9,6 @@ class TaskAdmin(admin.ModelAdmin):
 
 @admin.register(Hub)
 class HubAdmin(admin.ModelAdmin):
-    list_display = ['name', 'color', 'is_completed', 'deadline', 'created_at']
+    list_display = ['name', 'color', 'is_slider', 'is_completed', 'deadline', 'created_at']
     list_filter = ['is_completed']
     search_fields = ['name', 'notes']

@@ -1,92 +1,78 @@
-import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, Box, Typography, Button } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import { Dialog, Box, Button } from '@mui/material';
 import { useStore } from '../store/useStore';
+import { useI18n } from '../i18n';
+import { HUB_PALETTE, randomFrom } from '../theme/palettes';
+import { partsToDate } from '../utils/datetime';
+import { ACCENT } from '../theme/theme';
+import { ColorDot, DeadlineField, SquareCheck, dialogPaper, dialogTitleSx, textInputSx } from './ui';
 
-// Groovebox Hub Palette (Slightly more distinct, matching your screenshot)
-const HUB_PALETTE = [
-  '#ee6c4d', '#f4a261', '#e9c46a', '#d4e157', '#81c784',
-  '#80cbc4', '#64b5f6', '#7986cb', '#ba68c8', '#e57373'
-];
-
-const HubForm = ({ open, onClose }) => {
-  const { addHub } = useStore();
+// "Создать хаб": color circle + name + "show progress" checkbox + optional deadline.
+export default function HubForm({ open, onClose }) {
+  const { t } = useI18n();
+  const addHub = useStore((s) => s.addHub);
   const [name, setName] = useState('');
   const [color, setColor] = useState(HUB_PALETTE[0]);
+  const [isSlider, setIsSlider] = useState(true);
+  const [dl, setDl] = useState({ date: '', time: '' });
+  const busy = useRef(false); // locked after the first click until the form is opened again
 
   useEffect(() => {
     if (open) {
+      busy.current = false;
       setName('');
-      setColor(HUB_PALETTE[0]);
+      setDl({ date: '', time: '' });
+      setIsSlider(true);
+      setColor(randomFrom(HUB_PALETTE));
     }
   }, [open]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-    addHub({ name, color });
+  const submit = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+    await addHub({
+      name: name.trim() || t('defaultHub'),
+      color, // the color chosen in the circle is what gets stored
+      is_slider: isSlider, // whether the hub shows a progress bar
+      deadline: dl.date ? partsToDate(dl.date, dl.time || '09:00').toISOString() : null,
+    });
     onClose();
+    } catch (e) {
+      busy.current = false; // failed: allow a retry
+      throw e;
+    }
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3, p: 2 } }}>
-      <DialogContent sx={{ p: 0 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 3, color: '#212121' }}>
-          Create Hub
-        </Typography>
+    <Dialog open={open} onClose={onClose} maxWidth={false} slotProps={{ paper: { sx: dialogPaper } }}>
+      <Box sx={dialogTitleSx}>{t('createHub')}</Box>
 
-        <form onSubmit={handleSubmit}>
-          {/* Name Input */}
-          <input
-            type="text"
-            placeholder="Hub Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoFocus
-            style={{
-              border: 'none', borderBottom: '2px solid #e0e0e0', background: 'transparent',
-              fontSize: '1.2rem', fontWeight: 500, outline: 'none', width: '100%',
-              padding: '8px 0', marginBottom: '24px', color: '#212121',
-              fontFamily: '"Roboto Mono", monospace'
-            }}
-          />
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
+        <ColorDot color={color} onChange={setColor} palette={HUB_PALETTE} />
+        <Box
+          component="input"
+          autoFocus
+          placeholder={t('name')}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && submit()}
+          sx={textInputSx}
+        />
+      </Box>
 
-          {/* Color Grid */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 1.5, mb: 4 }}>
-            {HUB_PALETTE.map((c) => (
-              <Box
-                key={c}
-                onClick={() => setColor(c)}
-                sx={{
-                  width: '100%', aspectRatio: '1', borderRadius: 2, bgcolor: c,
-                  cursor: 'pointer', transition: 'all 0.2s',
-                  border: color === c ? '3px solid #212121' : '3px solid transparent',
-                  '&:hover': { transform: 'scale(1.05)' }
-                }}
-              />
-            ))}
-          </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 1.5, columnGap: 1, mb: 2 }}>
+        <SquareCheck checked={isSlider} onChange={setIsSlider} label={t('showProgress')} />
 
-          {/* Buttons */}
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-            <Button onClick={onClose} sx={{ color: '#757575', fontSize: '1rem', fontWeight: 600, textTransform: 'none' }}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{
-                bgcolor: '#6366f1', color: 'white', fontSize: '1rem', fontWeight: 600,
-                borderRadius: 2, px: 4, textTransform: 'none',
-                '&:hover': { bgcolor: '#4f46e5' }
-              }}
-            >
-              Create
-            </Button>
-          </Box>
-        </form>
-      </DialogContent>
+        <DeadlineField date={dl.date} time={dl.time} onChange={setDl} />
+      </Box>
+
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
+        <Button onClick={onClose} sx={{ color: ACCENT, fontSize: '1.05rem' }}>{t('cancel')}</Button>
+        <Button variant="contained" onClick={submit} sx={{ fontSize: '1.05rem', px: 2.5, borderRadius: '5px' }}>
+          {t('create')}
+        </Button>
+      </Box>
     </Dialog>
   );
-};
-
-export default HubForm;
+}
